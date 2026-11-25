@@ -1,5 +1,7 @@
 # Student Attendance Matrix
 
+![Student Attendance Matrix Preview](./preview.png)
+
 A Next.js (App Router) + Tailwind CSS dashboard and server-side proxy for the college attendance portal (`https://attendence-system-1910.vercel.app`), styled with a Minimalism & Swiss International grid aesthetic.
 
 ## Features
@@ -43,26 +45,4 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
-
-## Deploying to Vercel
-
-No environment variables are required.
-
-### Option 1: Deploy via GitHub + Vercel Dashboard
-1. Initialize Git (if not already a repo) and push to GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: Student Attendance Matrix"
-   git branch -M main
-   git remote add origin <your-github-repo-url>
-   git push -u origin main
-   ```
-2. Open [Vercel](https://vercel.com/new), import your GitHub repository, keep the auto-detected **Next.js** preset, and click **Deploy**.
-
-### Option 2: Deploy directly with Vercel CLI
-```bash
-npm i -g vercel
-vercel --prod
-```
 
