@@ -28,7 +28,6 @@ export function getDefaultSelectedKeys(subjects) {
     .filter((s) => defaultSet.has(normalizeSubjectName(s.name)))
     .map((s) => s.key);
 
-  // Fallback to all subjects if the student's curriculum has none of the default names
   if (matched.length === 0) {
     return (subjects || []).map((s) => s.key);
   }
@@ -89,53 +88,53 @@ export default function SubjectSelector({
   const activeError = localError || error;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-6 bg-white">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[780px] bg-white border-2 border-[#e5e5e5] p-6 sm:p-8"
+        className="w-full max-w-[780px] bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-6 sm:p-8"
       >
-        <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-[#e5e5e5] mb-6">
+        <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-[var(--am-border)] mb-6">
           <div>
-            <div className="text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[#666666] mb-1">
+            <div className="text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[var(--am-muted)] mb-1">
               {student?.rollNo ? `#${student.rollNo} · ` : ""}
               {student?.name || "Student"}
             </div>
-            <h1 className="text-[1.4rem] font-bold tracking-[-0.02em] text-[#111111]">
+            <h1 className="text-[1.4rem] font-bold tracking-[-0.02em] text-[var(--am-text)]">
               Select Subjects for Matrix
             </h1>
-            <p className="text-[0.85rem] text-[#666666] mt-1">
-              Only checked subjects are fetched and shown in the dashboard,
-              keeping load times fast.
+            <p className="text-[0.85rem] text-[var(--am-muted)] mt-1">
+              Only checked subjects are shown in the dashboard, keeping load
+              times fast.
             </p>
           </div>
 
           <button
             type="button"
             onClick={canCancel ? onCancel : onLogout}
-            className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[#111111] hover:text-white hover:border-[#111111]"
+            className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
           >
             {canCancel ? "Back" : "Sign Out"}
           </button>
         </div>
 
         {activeError ? (
-          <div className="bg-[#fee2e2] text-[#dc2626] border-t-2 border-[#dc2626] text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
+          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
             {activeError}
           </div>
         ) : null}
 
         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[0.76rem] font-bold uppercase tracking-[0.05em] text-[#666666]">
+            <span className="text-[0.76rem] font-bold uppercase tracking-[0.05em] text-[var(--am-muted)]">
               {selectedKeys.size} of {subjects.length} selected
             </span>
             {prefetchStatus === "syncing" ? (
-              <span className="text-[0.74rem] font-medium text-[#666666]">
+              <span className="text-[0.74rem] font-medium text-[var(--am-muted)]">
                 · Preloading in background...
               </span>
             ) : null}
             {prefetchStatus === "ready" ? (
-              <span className="text-[0.74rem] font-bold text-[#15803d]">
+              <span className="text-[0.74rem] font-bold text-[var(--am-green)]">
                 · ✓ Ready for instant load
               </span>
             ) : null}
@@ -145,21 +144,21 @@ export default function SubjectSelector({
             <button
               type="button"
               onClick={resetDefaults}
-              className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[#111111] hover:text-white hover:border-[#111111]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Defaults
             </button>
             <button
               type="button"
               onClick={selectAll}
-              className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[#111111] hover:text-white hover:border-[#111111]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={clearAll}
-              className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[#111111] hover:text-white hover:border-[#111111]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Clear
             </button>
@@ -174,22 +173,23 @@ export default function SubjectSelector({
                 key={sub.key}
                 className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors duration-200 ${
                   checked
-                    ? "border-[#111111] bg-[#f7f7f7]"
-                    : "border-[#e5e5e5] bg-white hover:bg-[#fafafa]"
+                    ? "border-[var(--am-accent)] bg-[var(--am-surface-alt)]"
+                    : "border-[var(--am-border)] bg-[var(--am-surface)] hover:bg-[var(--am-surface-alt)]"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleKey(sub.key)}
-                  className="mt-0.5 accent-[#111111] shrink-0"
+                  className="mt-0.5 shrink-0"
+                  style={{ accentColor: "var(--am-accent)" }}
                 />
                 <div className="min-w-0">
-                  <span className="block text-[0.82rem] font-bold text-[#111111] leading-[1.35] break-words">
+                  <span className="block text-[0.82rem] font-bold text-[var(--am-text)] leading-[1.35] break-words">
                     {sub.name}
                   </span>
                   {sub.code ? (
-                    <span className="block text-[0.7rem] font-medium text-[#666666] mt-0.5">
+                    <span className="block text-[0.7rem] font-medium text-[var(--am-muted)] mt-0.5">
                       {sub.code}
                     </span>
                   ) : null}
@@ -202,14 +202,13 @@ export default function SubjectSelector({
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-[13px] px-4 bg-[#111111] hover:bg-[#333333] text-white border border-[#111111] rounded-none text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
+          className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-none text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
         >
           {loading
             ? `Syncing ${selectedKeys.size} selected subjects...`
-            : `Load Attendance Dashboard (${selectedKeys.size})`}
+            : `Next: Admission Date (${selectedKeys.size}) →`}
         </button>
       </form>
     </div>
   );
 }
-

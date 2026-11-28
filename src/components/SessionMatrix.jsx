@@ -17,12 +17,12 @@ function formatDateDisplay(iso) {
 }
 
 function getStatusBadgeClass(status) {
-  if (status === "P") return "bg-[#dcfce7] text-[#15803d]";
-  if (status === "A") return "bg-[#fee2e2] text-[#dc2626]";
+  if (status === "P") return "bg-[var(--am-green-bg)] text-[var(--am-green)]";
+  if (status === "A") return "bg-[var(--am-red-bg)] text-[var(--am-red)]";
   if (status === "CAN" || status === "PRX") {
-    return "bg-[#f0f0f0] text-[#404040] border border-[#e5e5e5]";
+    return "bg-[var(--am-neutral-bg)] text-[var(--am-neutral-text)] border border-[var(--am-border)]";
   }
-  return "bg-transparent text-[#b3b3b3]";
+  return "bg-transparent text-[var(--am-dash)]";
 }
 
 export default function SessionMatrix({ subjects, totalPresent, totalClasses }) {
@@ -66,7 +66,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
         rect.left + rect.width / 2
       )
     );
-    const showBelow = rect.top < 110;
+    const showBelow = rect.top < 140;
     const y = showBelow ? rect.bottom + 8 : rect.top - 8;
     const { dateStr } = formatDateDisplay(log.date);
 
@@ -76,6 +76,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
       placement: showBelow ? "bottom" : "top",
       status: log.status,
       topic: log.topic || "",
+      time: log.time || "",
       isExtra: Boolean(log.isExtra),
       dateStr,
       subjectName,
@@ -90,7 +91,9 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
 
   const pct = totalClasses ? (totalPresent / totalClasses) * 100 : 0;
   const isSafe = pct >= 75;
-  const overallColorClass = isSafe ? "text-[#15803d]" : "text-[#dc2626]";
+  const overallColorClass = isSafe
+    ? "text-[var(--am-green)]"
+    : "text-[var(--am-red)]";
 
   const rangeLabel = pageDates.length
     ? `Showing ${pageDates.length} days (${
@@ -99,39 +102,42 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
     : "Subject-wise totals";
 
   return (
-    <section className="bg-white border-2 border-[#e5e5e5] overflow-hidden mb-8">
-      <div className="flex flex-wrap justify-between items-center gap-3.5 px-3 py-3 sm:px-6 border-b border-[#e5e5e5]">
-
+    <section className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] overflow-hidden mb-8">
+      <div className="flex flex-wrap justify-between items-center gap-3.5 px-3 py-3 sm:px-6 border-b border-[var(--am-border)]">
         {pageDates.length > 0 ? (
-          <div className="w-full flex justify-between items-center text-[0.78rem] text-[#666666]">
+          <div className="w-full flex justify-between items-center text-[0.78rem] text-[var(--am-muted)]">
             <span>{rangeLabel}</span>
             <div className="flex flex-row gap-2">
               <button
-              type="button"
-              onClick={() => setDayPage((p) => Math.max(0, p - 1))}
-              disabled={safePage === 0}
-              className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[#111111] hover:enabled:text-white hover:enabled:border-[#111111] disabled:opacity-35 disabled:cursor-not-allowed"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={() => setDayPage((p) => Math.min(maxPage, p + 1))}
-              disabled={safePage >= maxPage}
-              className="bg-white text-[#111111] border border-[#e5e5e5] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[#111111] hover:enabled:text-white hover:enabled:border-[#111111] disabled:opacity-35 disabled:cursor-not-allowed"
-            >
-              ›
-            </button>
+                type="button"
+                onClick={() => setDayPage((p) => Math.max(0, p - 1))}
+                disabled={safePage === 0}
+                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => setDayPage((p) => Math.min(maxPage, p + 1))}
+                disabled={safePage >= maxPage}
+                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                ›
+              </button>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="text-[0.78rem] text-[var(--am-muted)]">
+            {rangeLabel}
+          </div>
+        )}
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[0.84rem]">
           <thead>
             <tr>
-              <th className="sticky left-0 z-20 bg-[#f7f7f7] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[#e5e5e5] text-[#666666] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
+              <th className="sticky left-0 z-20 bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] text-[var(--am-muted)] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
                 SUBJECT
               </th>
               {pageDates.map((iso) => {
@@ -139,18 +145,18 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 return (
                   <th
                     key={iso}
-                    className="bg-[#f7f7f7] px-3 py-[13px] border-b border-[#e5e5e5] text-center align-middle whitespace-nowrap"
+                    className="bg-[var(--am-surface-alt)] px-3 py-[13px] border-b border-[var(--am-border)] text-center align-middle whitespace-nowrap"
                   >
-                    <span className="block text-[0.75rem] font-bold text-[#111111]">
+                    <span className="block text-[0.75rem] font-bold text-[var(--am-text)]">
                       {dateStr}
                     </span>
-                    <span className="block text-[0.68rem] font-medium text-[#666666] mt-0.5">
+                    <span className="block text-[0.68rem] font-medium text-[var(--am-muted)] mt-0.5">
                       {dayStr}
                     </span>
                   </th>
                 );
               })}
-              <th className="bg-[#f7f7f7] text-right pl-3 pr-5 sm:pr-6 py-[13px] border-b border-[#e5e5e5] text-[#666666] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
+              <th className="bg-[var(--am-surface-alt)] text-right pl-3 pr-5 sm:pr-6 py-[13px] border-b border-[var(--am-border)] text-[var(--am-muted)] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
                 TOTAL RATE
               </th>
             </tr>
@@ -161,17 +167,17 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
               const p = Number(sub.percentage || 0);
               const tagCls =
                 p >= 90
-                  ? "bg-[#dcfce7] text-[#15803d]"
+                  ? "bg-[var(--am-green-bg)] text-[var(--am-green)]"
                   : p >= 75
-                    ? "bg-[#f0f0f0] text-[#111111]"
-                    : "bg-[#fee2e2] text-[#dc2626]";
+                    ? "bg-[var(--am-neutral-bg)] text-[var(--am-text)]"
+                    : "bg-[var(--am-red-bg)] text-[var(--am-red)]";
               const tagTxt = p >= 90 ? "Optimal" : p >= 75 ? "Safe" : "Warning";
 
               return (
                 <tr key={`${sub.code || "sub"}-${idx}`} className="group">
-                  <td className="sticky left-0 z-10 bg-white group-hover:bg-[#f7f7f7] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[#e5e5e5] min-w-[140px] max-w-[230px] whitespace-normal align-middle transition-colors duration-200">
+                  <td className="sticky left-0 z-10 bg-[var(--am-surface-solid)] group-hover:bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] min-w-[140px] max-w-[230px] whitespace-normal align-middle transition-colors duration-200">
                     <span
-                      className="block text-[0.8rem] font-bold text-[#111111] leading-[1.35] break-words"
+                      className="block text-[0.8rem] font-bold text-[var(--am-text)] leading-[1.35] break-words"
                       title={sub.name}
                     >
                       {sub.name}
@@ -186,9 +192,9 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                       return (
                         <td
                           key={`${idx}-${iso}`}
-                          className="px-3 py-[13px] border-b border-[#e5e5e5] text-center whitespace-nowrap transition-colors duration-200 group-hover:bg-[#f7f7f7]"
+                          className="px-3 py-[13px] border-b border-[var(--am-border)] text-center whitespace-nowrap transition-colors duration-200 group-hover:bg-[var(--am-surface-alt)]"
                         >
-                          <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] text-[#b3b3b3]">
+                          <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] text-[var(--am-dash)]">
                             —
                           </span>
                         </td>
@@ -198,7 +204,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                     return (
                       <td
                         key={`${idx}-${iso}`}
-                        className="px-3 py-[13px] border-b border-[#e5e5e5] text-center whitespace-nowrap transition-colors duration-200 group-hover:bg-[#f7f7f7]"
+                        className="px-3 py-[13px] border-b border-[var(--am-border)] text-center whitespace-nowrap transition-colors duration-200 group-hover:bg-[var(--am-surface-alt)]"
                       >
                         <div className="inline-flex flex-wrap gap-1 justify-center">
                           {matches.map((m, mIdx) => (
@@ -211,8 +217,8 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                               onFocus={(e) => openTooltip(e, m, sub.name)}
                               onBlur={() => setTooltip(null)}
                               onClick={(e) => openTooltip(e, m, sub.name)}
-                              aria-label={`${sub.name} ${m.status}${m.topic ? `: ${m.topic}` : ""}`}
-                              className={`inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] cursor-pointer transition-colors duration-200 focus:outline-1 focus:outline-[#111111] ${getStatusBadgeClass(
+                              aria-label={`${sub.name} ${m.status}${m.topic ? `: ${m.topic}` : ""}${m.time ? ` (${m.time})` : ""}`}
+                              className={`inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] cursor-pointer transition-colors duration-200 focus:outline-1 focus:outline-[var(--am-accent)] ${getStatusBadgeClass(
                                 m.status
                               )}`}
                             >
@@ -224,11 +230,13 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                     );
                   })}
 
-                  <td className="text-right pl-3 pr-5 sm:pr-6 py-[13px] border-b border-[#e5e5e5] whitespace-nowrap transition-colors duration-200 group-hover:bg-[#f7f7f7]">
+                  <td className="text-right pl-3 pr-5 sm:pr-6 py-[13px] border-b border-[var(--am-border)] whitespace-nowrap transition-colors duration-200 group-hover:bg-[var(--am-surface-alt)]">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       <span
                         className={`text-[0.9rem] font-bold ${
-                          p < 75 ? "text-[#dc2626]" : "text-[#111111]"
+                          p < 75
+                            ? "text-[var(--am-red)]"
+                            : "text-[var(--am-text)]"
                         }`}
                       >
                         {p.toFixed(1)}%
@@ -239,7 +247,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                         {tagTxt}
                       </span>
                     </div>
-                    <span className="block text-[0.72rem] text-[#666666] mt-0.5 font-medium">
+                    <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
                       {sub.present} / {sub.total}
                     </span>
                   </td>
@@ -248,9 +256,9 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
             })}
 
             <tr className="total-rate-row">
-              <td className="sticky left-0 z-10 bg-[#f7f7f7] text-left px-3 sm:px-6 py-4 border-t-2 border-t-[#666666] border-b border-b-[#e5e5e5] border-r border-r-[#e5e5e5] whitespace-nowrap">
+              <td className="sticky left-0 z-10 bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] border-r border-r-[var(--am-border)] whitespace-nowrap text-[var(--am-text)]">
                 <strong>{pageDates.length ? "Daily Ratio" : "Overall"}</strong>
-                <span className="block text-[0.72rem] text-[#666666] mt-0.5 font-medium">
+                <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
                   {pageDates.length ? "DAY SUMMARY" : "SEM-TO-DATE"}
                 </span>
               </td>
@@ -280,29 +288,31 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 return (
                   <td
                     key={`ratio-${iso}`}
-                    className="bg-[#f7f7f7] px-3 py-4 border-t-2 border-t-[#666666] border-b border-b-[#e5e5e5] text-center font-bold whitespace-nowrap"
+                    className="bg-[var(--am-surface-alt)] px-3 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] text-center font-bold whitespace-nowrap"
                   >
                     {dayScheduled ? (
                       <>
-                        <span className="block text-[0.88rem] font-bold text-[#111111]">
+                        <span className="block text-[0.88rem] font-bold text-[var(--am-text)]">
                           {dayPct}%
                         </span>
-                        <span className="block text-[0.72rem] text-[#666666] mt-0.5 font-medium">
+                        <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
                           {dayPresent} / {dayScheduled}
                         </span>
                       </>
                     ) : (
-                      <span className="text-[#b3b3b3]">—</span>
+                      <span className="text-[var(--am-dash)]">—</span>
                     )}
                   </td>
                 );
               })}
 
-              <td className="bg-[#f7f7f7] text-right pl-3 pr-5 sm:pr-6 py-4 border-t-2 border-t-[#666666] border-b border-b-[#e5e5e5] font-bold whitespace-nowrap">
-                <span className={`block text-[0.98rem] font-bold ${overallColorClass}`}>
+              <td className="bg-[var(--am-surface-alt)] text-right pl-3 pr-5 sm:pr-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] font-bold whitespace-nowrap">
+                <span
+                  className={`block text-[0.98rem] font-bold ${overallColorClass}`}
+                >
                   {pct.toFixed(1)}%
                 </span>
-                <span className="block text-[0.72rem] text-[#666666] mt-0.5 font-medium">
+                <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
                   {totalPresent} / {totalClasses}
                 </span>
               </td>
@@ -311,23 +321,23 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
         </table>
       </div>
 
-      <div className="flex flex-wrap justify-between items-center gap-2.5 px-5 py-[18px] sm:px-6 bg-white text-[0.75rem] text-[#666666]">
+      <div className="flex flex-wrap justify-between items-center gap-2.5 px-5 py-[18px] sm:px-6 bg-[var(--am-surface)] text-[0.75rem] text-[var(--am-muted)]">
         <div className="flex flex-wrap items-center gap-3.5">
-          {/* <strong className="text-[#111111]">LEGEND:</strong> */}
+          {/* <strong className="text-[var(--am-text)]">LEGEND:</strong> */}
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[#dcfce7] text-[#15803d] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[var(--am-green-bg)] text-[var(--am-green)] text-[0.74rem] font-bold">
               P
             </span>{" "}
             Present
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[#fee2e2] text-[#dc2626] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[var(--am-red-bg)] text-[var(--am-red)] text-[0.74rem] font-bold">
               A
             </span>{" "}
             Absent
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] text-[#b3b3b3] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] text-[var(--am-dash)] text-[0.74rem] font-bold">
               —
             </span>{" "}
             Not Scheduled
@@ -338,7 +348,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
       {tooltip ? (
         <div
           role="tooltip"
-          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-white border-2 border-[#111111] px-3.5 py-2.5 text-left"
+          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-[var(--am-surface-solid)] border-2 border-[var(--am-accent)] px-3.5 py-2.5 text-left"
           style={{
             left: `${tooltip.x}px`,
             top: `${tooltip.y}px`,
@@ -348,14 +358,14 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 : "translate(-50%, 0)",
           }}
         >
-          <div className="flex items-center justify-between gap-3 pb-1.5 mb-1.5 border-b border-[#e5e5e5]">
+          <div className="flex items-center justify-between gap-3 pb-1.5 mb-1.5 border-b border-[var(--am-border)]">
             <span
               className={`text-[0.66rem] font-bold uppercase tracking-[0.06em] ${
                 tooltip.status === "P"
-                  ? "text-[#15803d]"
+                  ? "text-[var(--am-green)]"
                   : tooltip.status === "A"
-                    ? "text-[#dc2626]"
-                    : "text-[#404040]"
+                    ? "text-[var(--am-red)]"
+                    : "text-[var(--am-neutral-text)]"
               }`}
             >
               {tooltip.status === "P"
@@ -365,25 +375,34 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                   : tooltip.status}
               {tooltip.isExtra ? " · Extra" : ""}
             </span>
-            <span className="text-[0.66rem] font-medium text-[#666666]">
+            <span className="text-[0.66rem] font-medium text-[var(--am-muted)]">
               {tooltip.dateStr}
             </span>
           </div>
-          <div className="text-[0.64rem] font-bold uppercase tracking-[0.06em] text-[#666666]">
+          <div className="text-[0.64rem] font-bold uppercase tracking-[0.06em] text-[var(--am-muted)]">
             Topic
           </div>
           <p
             className={`text-[0.8rem] leading-[1.35] mt-0.5 whitespace-normal break-words ${
               tooltip.topic
-                ? "font-bold text-[#111111]"
-                : "font-medium text-[#666666]"
+                ? "font-bold text-[var(--am-text)]"
+                : "font-medium text-[var(--am-muted)]"
             }`}
           >
             {tooltip.topic || "No topic recorded"}
           </p>
+          {tooltip.time ? (
+            <div className="pt-2 mt-2 border-t border-[var(--am-border)] flex items-center justify-between gap-3">
+              <span className="text-[0.64rem] font-bold uppercase tracking-[0.06em] text-[var(--am-muted)]">
+                Time
+              </span>
+              <span className="text-[0.74rem] font-bold text-[var(--am-text)] whitespace-nowrap">
+                {tooltip.time}
+              </span>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>
   );
 }
-

@@ -176,8 +176,27 @@ export function toISTDateKey(isoTimestamp) {
   return new Date(istMs).toISOString().slice(0, 10);
 }
 
+function formatISTTime(isoTimestamp) {
+  if (!isoTimestamp) return "";
+  const d = new Date(isoTimestamp);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatISTTimeRange(fromIso, toIso) {
+  const fromStr = formatISTTime(fromIso);
+  const toStr = formatISTTime(toIso);
+  if (fromStr && toStr) return `${fromStr} – ${toStr}`;
+  return fromStr || toStr || "";
+}
+
 /**
- * Normalizes raw upstream attendance log entries into { date, status, topic, isExtra }.
+ * Normalizes raw upstream attendance log entries into { date, status, topic, isExtra, time }.
  */
 export function normalizeLogs(rawList) {
   if (!Array.isArray(rawList)) return [];
@@ -201,6 +220,7 @@ export function normalizeLogs(rawList) {
         status,
         topic: item.topic || "",
         isExtra: Boolean(item.isExtraTopic),
+        time: formatISTTimeRange(item.from, item.to),
       };
     })
     .filter(Boolean);

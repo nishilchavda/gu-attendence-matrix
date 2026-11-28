@@ -5,10 +5,20 @@ import LoginScreen from "@/components/LoginScreen";
 import SubjectSelector, {
   getDefaultSelectedKeys,
 } from "@/components/SubjectSelector";
+import AdmissionDateStep from "@/components/AdmissionDateStep";
+import ThemeStep from "@/components/ThemeStep";
+import BackgroundMedia from "@/components/BackgroundMedia";
 import Dashboard from "@/components/Dashboard";
+import {
+  DEFAULT_THEME,
+  resolveMediaKind,
+  sanitizeTheme,
+} from "@/lib/themes";
 
 const STORAGE_KEY = "am_student_creds_v1";
 const SUBJECT_PREF_PREFIX = "am_selected_subjects_v1:";
+const ADMISSION_DATE_PREFIX = "am_admission_date_v1:";
+const THEME_PREF_PREFIX = "am_theme_pref_v1:";
 
 function readSavedSubjectKeys(email) {
   try {
@@ -30,11 +40,83 @@ function saveSubjectKeys(email, keys) {
   } catch (_) {}
 }
 
-function buildDashboardFromAll(allData, keys) {
+function readSavedAdmissionDate(email) {
+  try {
+    return localStorage.getItem(ADMISSION_DATE_PREFIX + email.toLowerCase()) || "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function saveAdmissionDate(email, dateStr) {
+  try {
+    const key = ADMISSION_DATE_PREFIX + email.toLowerCase();
+    if (dateStr) {
+      localStorage.setItem(key, dateStr);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch (_) {}
+}
+
+function readSavedTheme(email) {
+  try {
+    const raw = localStorage.getItem(THEME_PREF_PREFIX + email.toLowerCase());
+    if (!raw) return { ...DEFAULT_THEME };
+    return sanitizeTheme(JSON.parse(raw));
+  } catch (_) {
+    return { ...DEFAULT_THEME };
+  }
+}
+
+function saveThemePref(email, theme) {
+  try {
+    localStorage.setItem(
+      THEME_PREF_PREFIX + email.toLowerCase(),
+      JSON.stringify(sanitizeTheme(theme))
+    );
+  } catch (_) {}
+}
+
+/**
+ * Filters raw dashboard data by selected subject keys and optional admissionDate ("YYYY-MM-DD").
+ * When admissionDate is set, present/total/percentage are recalculated from logs on or after that date.
+ */
+function buildDashboardView(rawData, keys, admissionDate) {
   const keySet = new Set(keys);
-  const filteredSubjects = (allData.subjects || []).filter((s) =>
-    keySet.has(s.key)
-  );
+  const cutoff = typeof admissionDate === "string" ? admissionDate.trim() : "";
+
+  const filteredSubjects = (rawData.subjects || [])
+    .filter((s) => keySet.has(s.key))
+    .map((sub) => {
+      if (!cutoff) return sub;
+
+      const filteredLogs = (sub.logs || []).filter((l) => l.date >= cutoff);
+      let present = 0;
+      let total = 0;
+
+      filteredLogs.forEach((l) => {
+        if (l.status === "P") {
+          present += 1;
+          total += 1;
+        } else if (l.status === "A") {
+          total += 1;
+        }
+      });
+
+      const percentage = total
+        ? Number(((present / total) * 100).toFixed(2))
+        : 0;
+
+      return {
+        ...sub,
+        present,
+        total,
+        percentage,
+        logs: filteredLogs,
+      };
+    });
+
   const totalPresent = filteredSubjects.reduce((sum, s) => sum + s.present, 0);
   const totalClasses = filteredSubjects.reduce((sum, s) => sum + s.total, 0);
   const overallPct = totalClasses
@@ -42,7 +124,8 @@ function buildDashboardFromAll(allData, keys) {
     : 0;
 
   return {
-    ...allData,
+    ...rawData,
+    admissionDate: cutoff,
     subjects: filteredSubjects,
     totalPresent,
     totalClasses,
@@ -91,16 +174,28 @@ export default function HomePage() {
   const [loadingText, setLoadingText] = useState("Signing in...");
   const [refreshing, setRefreshing] = useState(false);
 
-  const [view, setView] = useState("login"); // "login" | "subjects" | "dashboard"
+  const [view, setView] = useState("login"); // "login" | "subjects" | "admission-date" | "theme" | "dashboard"
   const [activeCreds, setActiveCreds] = useState(null);
   const [sessionContext, setSessionContext] = useState(null); // { token, student, subjects }
   const [selectedKeys, setSelectedKeys] = useState([]);
-  const [currentData, setCurrentData] = useState(null);
+  const [admissionDate, setAdmissionDate] = useState("");
+  const [theme, setTheme] = useState(() => ({ ...DEFAULT_THEME }));
+  const [mediaError, setMediaError] = useState("");
+  const [rawDashboardData, setRawDashboardData] = useState(null);
 
   const [prefetchedAllData, setPrefetchedAllData] = useState(null);
   const [prefetchStatus, setPrefetchStatus] = useState("idle"); // "idle" | "syncing" | "ready"
   const prefetchPromiseRef = useRef(null);
   const sessionIdRef = useRef(0);
+
+  const hasCustomBg =
+    resolveMediaKind(theme?.bgUrl, theme?.bgType) !== "none" && !mediaError;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", theme?.preset || "light");
+    root.setAttribute("data-has-bg", hasCustomBg ? "true" : "false");
+  }, [theme?.preset, hasCustomBg]);
 
   function startBackgroundPrefetch({ creds, token, student, subjects, sessionId }) {
     setPrefetchedAllData(null);
@@ -150,6 +245,11 @@ export default function HomePage() {
         setLoading(true);
 
         const savedKeys = readSavedSubjectKeys(creds.email);
+        const savedDate = readSavedAdmissionDate(creds.email);
+        const savedTheme = readSavedTheme(creds.email);
+        setTheme(savedTheme);
+        setMediaError("");
+
         if (savedKeys) {
           const result = await fetchDashboardData({
             email: creds.email,
@@ -160,12 +260,13 @@ export default function HomePage() {
             sessionIdRef.current += 1;
             setActiveCreds(creds);
             setSelectedKeys(savedKeys);
+            setAdmissionDate(savedDate);
             setSessionContext({
               token: result.token,
               student: result.student,
               subjects: result.availableSubjects || [],
             });
-            setCurrentData(result);
+            setRawDashboardData(result);
             setView("dashboard");
             setLoading(false);
             return;
@@ -182,6 +283,7 @@ export default function HomePage() {
               subjects: available,
             });
             setSelectedKeys(getDefaultSelectedKeys(available));
+            setAdmissionDate(savedDate);
             setView("subjects");
             setLoading(false);
 
@@ -247,6 +349,8 @@ export default function HomePage() {
         validSavedKeys.length > 0
           ? validSavedKeys
           : getDefaultSelectedKeys(available);
+      const savedDate = readSavedAdmissionDate(trimmedEmail);
+      const savedTheme = readSavedTheme(trimmedEmail);
 
       setSessionContext({
         token: subRes.token,
@@ -254,11 +358,14 @@ export default function HomePage() {
         subjects: available,
       });
       setSelectedKeys(initialKeys);
-      setCurrentData(null);
+      setAdmissionDate(savedDate);
+      setTheme(savedTheme);
+      setMediaError("");
+      setRawDashboardData(null);
       setView("subjects");
 
       // Immediately prefetch all attendance summaries & logs in the background
-      // while the user views or adjusts their subject selection.
+      // while the user chooses subjects, admission date, and theme.
       startBackgroundPrefetch({
         creds,
         token: subRes.token,
@@ -273,42 +380,77 @@ export default function HomePage() {
     }
   }
 
-  async function handleConfirmSubjects(keys) {
+  function handleSubjectsSelected(keys) {
     if (!activeCreds) return;
     setError("");
+    saveSubjectKeys(activeCreds.email, keys);
+    setSelectedKeys(keys);
+    setView("admission-date");
+  }
 
-    // 1. Instant path: background prefetch already finished while user was on selector
+  function handleAdmissionDateSelected(chosenDate) {
+    if (!activeCreds) return;
+    setError("");
+    saveAdmissionDate(activeCreds.email, chosenDate);
+    setAdmissionDate(chosenDate);
+    setView("theme");
+  }
+
+  function handleThemeChange(nextTheme) {
+    setMediaError("");
+    const sanitized = sanitizeTheme(nextTheme);
+    setTheme(sanitized);
+    if (activeCreds?.email) {
+      saveThemePref(activeCreds.email, sanitized);
+    }
+  }
+
+  async function handleConfirmTheme(finalTheme) {
+    if (!activeCreds) return;
+    setError("");
+    const sanitized = sanitizeTheme(finalTheme);
+    setTheme(sanitized);
+    saveThemePref(activeCreds.email, sanitized);
+
+    // 1. Instant path: background prefetch already finished
     if (prefetchedAllData?.ok) {
-      saveSubjectKeys(activeCreds.email, keys);
-      setSelectedKeys(keys);
-      setCurrentData(buildDashboardFromAll(prefetchedAllData, keys));
+      setRawDashboardData(prefetchedAllData);
       setView("dashboard");
       return;
+    }
+
+    // 2. Instant path if updating theme/date from an already-loaded dashboard
+    if (rawDashboardData?.ok) {
+      const hasAllSelected = selectedKeys.every((k) =>
+        (rawDashboardData.subjects || []).some((s) => s.key === k)
+      );
+      if (hasAllSelected) {
+        setView("dashboard");
+        return;
+      }
     }
 
     setLoading(true);
 
     try {
-      // 2. Await in-flight background prefetch if still running
+      // 3. Await in-flight background prefetch if still running
       if (prefetchPromiseRef.current) {
         const allData = await prefetchPromiseRef.current;
         if (allData?.ok) {
-          saveSubjectKeys(activeCreds.email, keys);
-          setSelectedKeys(keys);
-          setCurrentData(buildDashboardFromAll(allData, keys));
+          setRawDashboardData(allData);
           setView("dashboard");
           return;
         }
       }
 
-      // 3. Fallback: fetch only the selected subjects directly
+      // 4. Fallback: fetch only the selected subjects directly
       const result = await fetchDashboardData({
         email: activeCreds.email,
         password: activeCreds.password,
         token: sessionContext?.token,
         student: sessionContext?.student,
         subjects: sessionContext?.subjects,
-        selectedKeys: keys,
+        selectedKeys,
       });
 
       if (!result.ok) {
@@ -316,14 +458,12 @@ export default function HomePage() {
         return;
       }
 
-      saveSubjectKeys(activeCreds.email, keys);
-      setSelectedKeys(keys);
       setSessionContext({
         token: result.token,
         student: result.student,
         subjects: result.availableSubjects || sessionContext?.subjects || [],
       });
-      setCurrentData(result);
+      setRawDashboardData(result);
       setView("dashboard");
     } catch (_) {
       setError("Network error while fetching attendance logs.");
@@ -351,18 +491,14 @@ export default function HomePage() {
           student: result.student,
           subjects: result.availableSubjects || sessionContext?.subjects || [],
         });
-        setCurrentData(result);
+        setRawDashboardData(result);
       }
     } finally {
       setRefreshing(false);
     }
   }
 
-  function handleEditSubjects() {
-    setError("");
-    setView("subjects");
-
-    // If cache was cleared (e.g. after Refresh or auto-restore), preload in background
+  function ensureBackgroundPrefetch() {
     if (
       activeCreds &&
       sessionContext?.subjects?.length &&
@@ -379,6 +515,18 @@ export default function HomePage() {
     }
   }
 
+  function handleEditSubjects() {
+    setError("");
+    setView("subjects");
+    ensureBackgroundPrefetch();
+  }
+
+  function handleEditTheme() {
+    setError("");
+    setView("theme");
+    ensureBackgroundPrefetch();
+  }
+
   function handleLogout() {
     sessionIdRef.current += 1;
     prefetchPromiseRef.current = null;
@@ -386,36 +534,54 @@ export default function HomePage() {
     setActiveCreds(null);
     setSessionContext(null);
     setSelectedKeys([]);
-    setCurrentData(null);
+    setAdmissionDate("");
+    setTheme({ ...DEFAULT_THEME });
+    setMediaError("");
+    setRawDashboardData(null);
     setPrefetchedAllData(null);
     setPrefetchStatus("idle");
     setError("");
     setView("login");
   }
 
-  if (view === "dashboard" && currentData) {
-    return (
+  let content = null;
+
+  if (view === "dashboard" && rawDashboardData) {
+    const dashboardData = buildDashboardView(
+      rawDashboardData,
+      selectedKeys,
+      admissionDate
+    );
+    content = (
       <Dashboard
-        data={currentData}
+        data={dashboardData}
+        theme={theme}
         refreshing={refreshing}
         onEditSubjects={handleEditSubjects}
+        onEditTheme={handleEditTheme}
         onRefresh={handleRefresh}
         onLogout={handleLogout}
       />
     );
-  }
-
-  if (view === "subjects" && sessionContext) {
-    return (
-      <SubjectSelector
+  } else if (view === "theme" && sessionContext) {
+    content = (
+      <ThemeStep
         student={sessionContext.student}
-        subjects={sessionContext.subjects}
-        initialSelectedKeys={selectedKeys}
+        theme={theme}
+        selectedCount={selectedKeys.length}
+        admissionDate={admissionDate}
         loading={loading}
         prefetchStatus={prefetchStatus}
+        mediaError={mediaError}
         error={error}
-        canCancel={Boolean(currentData)}
-        onConfirm={handleConfirmSubjects}
+        canCancel={Boolean(rawDashboardData)}
+        onThemeChange={handleThemeChange}
+        onBackToAdmissionDate={() => {
+          setError("");
+          setView("admission-date");
+          ensureBackgroundPrefetch();
+        }}
+        onConfirm={handleConfirmTheme}
         onCancel={() => {
           setError("");
           setView("dashboard");
@@ -423,20 +589,68 @@ export default function HomePage() {
         onLogout={handleLogout}
       />
     );
+  } else if (view === "admission-date" && sessionContext) {
+    content = (
+      <AdmissionDateStep
+        student={sessionContext.student}
+        initialDate={admissionDate}
+        selectedCount={selectedKeys.length}
+        loading={loading}
+        prefetchStatus={prefetchStatus}
+        error={error}
+        canCancel={Boolean(rawDashboardData)}
+        onBackToSubjects={() => {
+          setError("");
+          setView("subjects");
+          ensureBackgroundPrefetch();
+        }}
+        onConfirm={handleAdmissionDateSelected}
+        onCancel={() => {
+          setError("");
+          setView("dashboard");
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  } else if (view === "subjects" && sessionContext) {
+    content = (
+      <SubjectSelector
+        student={sessionContext.student}
+        subjects={sessionContext.subjects}
+        initialSelectedKeys={selectedKeys}
+        loading={loading}
+        prefetchStatus={prefetchStatus}
+        error={error}
+        canCancel={Boolean(rawDashboardData)}
+        onConfirm={handleSubjectsSelected}
+        onCancel={() => {
+          setError("");
+          setView("dashboard");
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  } else {
+    content = (
+      <LoginScreen
+        email={email}
+        password={password}
+        remember={remember}
+        error={error}
+        loading={loading}
+        loadingText={loadingText}
+        onEmailChange={setEmail}
+        onPasswordChange={setPassword}
+        onRememberChange={setRemember}
+        onSubmit={handleLogin}
+      />
+    );
   }
 
   return (
-    <LoginScreen
-      email={email}
-      password={password}
-      remember={remember}
-      error={error}
-      loading={loading}
-      loadingText={loadingText}
-      onEmailChange={setEmail}
-      onPasswordChange={setPassword}
-      onRememberChange={setRemember}
-      onSubmit={handleLogin}
-    />
+    <>
+      <BackgroundMedia theme={theme} onMediaError={setMediaError} />
+      <div className="relative z-10 min-h-screen">{content}</div>
+    </>
   );
 }
