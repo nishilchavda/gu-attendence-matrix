@@ -2,6 +2,52 @@
 
 import { useState } from "react";
 
+function StepperField({ id, label, value, onChange }) {
+  const numeric = Math.max(0, Math.floor(Number(value) || 0));
+
+  function step(delta) {
+    onChange(String(Math.max(0, numeric + delta)));
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={id}
+        className="text-[0.7rem] font-bold uppercase tracking-[0.06em] text-[var(--am-muted)]"
+      >
+        {label}
+      </label>
+      <div className="inline-flex items-stretch">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          disabled={numeric <= 0}
+          aria-label={`Decrease ${label}`}
+          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-none cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="number"
+          min={0}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-14 sm:w-16 px-1.5 py-2 border-y border-[var(--am-border)] rounded-none text-center text-[0.92rem] font-bold text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:bg-[var(--am-surface-alt)] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+        />
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label={`Increase ${label}`}
+          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function WhatIfSimulator({ totalPresent, totalClasses }) {
   const [attendInput, setAttendInput] = useState("0");
   const [bunkInput, setBunkInput] = useState("0");
@@ -15,7 +61,7 @@ export default function WhatIfSimulator({ totalPresent, totalClasses }) {
   const safe = nextPct >= 75;
 
   return (
-    <section className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-5 sm:p-6 overflow-hidden mb-8">
+    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-5 sm:p-6 overflow-hidden mb-8">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div>
           <strong className="text-[0.95rem] text-[var(--am-text)]">
@@ -27,40 +73,41 @@ export default function WhatIfSimulator({ totalPresent, totalClasses }) {
           </p>
         </div>
 
-        <div className="flex flex-row justify-between gap-4 items-center">
-          <label className="text-[0.7rem] font-bold uppercase tracking-[0.06em] text-[var(--am-muted)] flex flex-col gap-1.5">
-            Attend Next
-            <input
-              type="number"
-              min={0}
-              value={attendInput}
-              onChange={(e) => setAttendInput(e.target.value)}
-              className="w-full sm:w-24 px-2.5 py-2 border border-[var(--am-border)] rounded-none text-[0.92rem] font-bold text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
-            />
-          </label>
-          <label className="text-[0.7rem] font-bold uppercase tracking-[0.06em] text-[var(--am-muted)] flex flex-col gap-1.5">
-            Bunk Next
-            <input
-              type="number"
-              min={0}
-              value={bunkInput}
-              onChange={(e) => setBunkInput(e.target.value)}
-              className="w-full sm:w-24 px-2.5 py-2 border border-[var(--am-border)] rounded-none text-[0.92rem] font-bold text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
-            />
-          </label>
+        <div className="w-full sm:w-auto flex flex-wrap justify-between sm:justify-start gap-4 items-center">
+          <StepperField
+            id="sim-attend"
+            label="Attend Next"
+            value={attendInput}
+            onChange={setAttendInput}
+          />
+          <StepperField
+            id="sim-bunk"
+            label="Bunk Next"
+            value={bunkInput}
+            onChange={setBunkInput}
+          />
         </div>
 
-        <div className="bg-[var(--am-surface-alt)] border-l-2 border-[var(--am-accent)] px-4 py-3 text-[0.84rem] text-[var(--am-text)]">
-          Projected:{" "}
+        <div className="w-full sm:w-auto bg-[var(--am-surface-alt)] border-l-2 border-[var(--am-accent)] px-4 py-3 flex items-center justify-between sm:justify-start gap-4 text-[var(--am-text)]">
           <strong
-            className={
+            className={`text-[1.75rem] font-bold tracking-[-0.03em] leading-none shrink-0 ${
               safe ? "text-[var(--am-green)]" : "text-[var(--am-red)]"
-            }
+            }`}
           >
             {nextPct.toFixed(2)}%
-          </strong>{" "}
-          ({nextPresent}/{nextTotal} lectures) —{" "}
-          {safe ? "✓ Eligible (≥ 75%)" : "✕ Below 75% limit"}
+          </strong>
+          <div className="flex flex-col leading-snug">
+            <span className="text-[0.92rem] font-bold text-[var(--am-text)]">
+              ({nextPresent}/{nextTotal} lectures)
+            </span>
+            <span
+              className={`text-[0.82rem] font-semibold mt-0.5 ${
+                safe ? "text-[var(--am-green)]" : "text-[var(--am-red)]"
+              }`}
+            >
+              {safe ? "✓ Eligible (≥ 75%)" : "✕ Below 75% limit"}
+            </span>
+          </div>
         </div>
       </div>
     </section>

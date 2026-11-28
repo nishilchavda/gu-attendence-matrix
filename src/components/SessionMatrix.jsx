@@ -89,24 +89,26 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
     (safePage + 1) * DAYS_PER_PAGE
   );
 
-  const pct = totalClasses ? (totalPresent / totalClasses) * 100 : 0;
-  const isSafe = pct >= 75;
-  const overallColorClass = isSafe
-    ? "text-[var(--am-green)]"
-    : "text-[var(--am-red)]";
-
-  const rangeLabel = pageDates.length
-    ? `Showing ${pageDates.length} days (${
-        formatDateDisplay(pageDates[pageDates.length - 1]).dateStr
-      } – ${formatDateDisplay(pageDates[0]).dateStr})`
-    : "Subject-wise totals";
+  const dateRangeText = pageDates.length
+    ? `${formatDateDisplay(pageDates[pageDates.length - 1]).dateStr} – ${
+        formatDateDisplay(pageDates[0]).dateStr
+      }`
+    : "";
 
   return (
-    <section className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] overflow-hidden mb-8">
+    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] overflow-hidden mb-8">
       <div className="flex flex-wrap justify-between items-center gap-3.5 px-3 py-3 sm:px-6 border-b border-[var(--am-border)]">
         {pageDates.length > 0 ? (
           <div className="w-full flex justify-between items-center text-[0.78rem] text-[var(--am-muted)]">
-            <span>{rangeLabel}</span>
+            <div>
+              <span className="block">
+                Showing {pageDates.length}{" "}
+                {pageDates.length === 1 ? "day" : "days"}
+              </span>
+              <span className="block font-semibold text-[var(--am-text)] mt-0.5">
+                {dateRangeText}
+              </span>
+            </div>
             <div className="flex flex-row gap-2">
               <button
                 type="button"
@@ -128,7 +130,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
           </div>
         ) : (
           <div className="text-[0.78rem] text-[var(--am-muted)]">
-            {rangeLabel}
+            Subject-wise totals
           </div>
         )}
       </div>
@@ -239,7 +241,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                             : "text-[var(--am-text)]"
                         }`}
                       >
-                        {p.toFixed(1)}%
+                        {p.toFixed(2)}%
                       </span>
                       <span
                         className={`inline-block px-[6px] py-0.5 rounded-none text-[0.64rem] font-bold uppercase tracking-[0.04em] ${tagCls}`}
@@ -254,69 +256,6 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 </tr>
               );
             })}
-
-            <tr className="total-rate-row">
-              <td className="sticky left-0 z-10 bg-[var(--am-surface-alt)] text-left px-3 sm:px-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] border-r border-r-[var(--am-border)] whitespace-nowrap text-[var(--am-text)]">
-                <strong>{pageDates.length ? "Daily Ratio" : "Overall"}</strong>
-                <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
-                  {pageDates.length ? "DAY SUMMARY" : "SEM-TO-DATE"}
-                </span>
-              </td>
-
-              {pageDates.map((iso) => {
-                let dayPresent = 0;
-                let dayScheduled = 0;
-
-                subs.forEach((sub) => {
-                  const matches = (sub.logs || []).filter(
-                    (l) => l.date === iso
-                  );
-                  matches.forEach((m) => {
-                    if (m.status === "P") {
-                      dayPresent++;
-                      dayScheduled++;
-                    } else if (m.status === "A") {
-                      dayScheduled++;
-                    }
-                  });
-                });
-
-                const dayPct = dayScheduled
-                  ? Math.round((dayPresent / dayScheduled) * 100)
-                  : 0;
-
-                return (
-                  <td
-                    key={`ratio-${iso}`}
-                    className="bg-[var(--am-surface-alt)] px-3 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] text-center font-bold whitespace-nowrap"
-                  >
-                    {dayScheduled ? (
-                      <>
-                        <span className="block text-[0.88rem] font-bold text-[var(--am-text)]">
-                          {dayPct}%
-                        </span>
-                        <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
-                          {dayPresent} / {dayScheduled}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-[var(--am-dash)]">—</span>
-                    )}
-                  </td>
-                );
-              })}
-
-              <td className="bg-[var(--am-surface-alt)] text-right pl-3 pr-5 sm:pr-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] font-bold whitespace-nowrap">
-                <span
-                  className={`block text-[0.98rem] font-bold ${overallColorClass}`}
-                >
-                  {pct.toFixed(1)}%
-                </span>
-                <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
-                  {totalPresent} / {totalClasses}
-                </span>
-              </td>
-            </tr>
           </tbody>
         </table>
       </div>

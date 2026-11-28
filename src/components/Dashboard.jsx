@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import SessionMatrix from "./SessionMatrix";
 import WhatIfSimulator from "./WhatIfSimulator";
 import { getPresetLabel } from "@/lib/themes";
@@ -24,12 +25,23 @@ export default function Dashboard({
   onRefresh,
   onLogout,
 }) {
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+
+  useEffect(() => {
+    if (!confirmSignOut) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setConfirmSignOut(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmSignOut]);
+
   const total = data.totalClasses || 0;
   const present = data.totalPresent || 0;
   const absent = Math.max(0, total - present);
   const pct = total ? (present / total) * 100 : 0;
   const isSafe = pct >= 75;
-  const diff = Math.abs(pct - 75).toFixed(1);
+  const diff = Math.abs(pct - 75).toFixed(2);
 
   const ringCircumference = 257.61;
   const ringOffset = (
@@ -53,39 +65,74 @@ export default function Dashboard({
   return (
     <main className="max-w-[1280px] mx-auto px-4 pt-5 pb-12 sm:px-6 sm:pt-8 sm:pb-16">
       {/* TOP NAVBAR */}
-      <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-3 sm:p-6 mb-8">
-        <div>
-          <h2 className="text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--am-text)]">
-            {studentDisplayName}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 mt-1">
-            <span className="text-[0.82rem] text-[var(--am-muted)]">
-              {data.student?.email}
-            </span>
-            {data.admissionDate ? (
-              <span className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)]">
-                From {formatAdmissionDate(data.admissionDate)}
+      <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-3 sm:p-6 mb-8">
+        <div className="flex items-start justify-between gap-3 sm:block">
+          <div className="min-w-0">
+            <h2 className="text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--am-text)] truncate">
+              {studentDisplayName}
+            </h2>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              <span className="text-[0.82rem] text-[var(--am-muted)]">
+                {data.student?.email}
               </span>
-            ) : null}
-            {onEditTheme ? (
-              <button
-                type="button"
-                onClick={onEditTheme}
-                className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] hover:border-[var(--am-accent)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)] cursor-pointer transition-colors duration-200"
-              >
-                Theme: {getPresetLabel(theme?.preset)}
-              </button>
-            ) : null}
+              {data.admissionDate ? (
+                <span className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)]">
+                  From {formatAdmissionDate(data.admissionDate)}
+                </span>
+              ) : null}
+            </div>
           </div>
+
+          {onEditTheme ? (
+            <button
+              type="button"
+              onClick={onEditTheme}
+              title={`Theme: ${getPresetLabel(theme?.preset)}`}
+              aria-label={`Change theme (current: ${getPresetLabel(theme?.preset)})`}
+              className="sm:hidden w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="square"
+                strokeLinejoin="miter"
+                aria-hidden="true"
+              >
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
+            </button>
+          ) : null}
         </div>
 
-        <div className="w-full sm:w-[500px] flex flex-row items-stretch justify-end gap-2.5">
+        <div className="w-full sm:w-auto flex flex-row items-stretch justify-end gap-2">
+          {onEditTheme ? (
+            <button
+              type="button"
+              onClick={onEditTheme}
+              disabled={refreshing}
+              className="hidden sm:inline-flex items-center gap-2 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+            >
+              <span
+                className="w-2.5 h-2.5 shrink-0 inline-block bg-[var(--am-accent)] border border-[var(--am-border)]"
+                aria-hidden="true"
+              />
+              Theme: {getPresetLabel(theme?.preset)}
+            </button>
+          ) : null}
           {onEditSubjects ? (
             <button
               type="button"
               onClick={onEditSubjects}
               disabled={refreshing}
-              className="w-full bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              className="flex-1 sm:flex-none bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
             >
               Subjects ({data.subjects?.length || 0}
               {data.availableSubjects?.length
@@ -98,16 +145,48 @@ export default function Dashboard({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="w-full bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+            title={refreshing ? "Syncing..." : "Refresh attendance"}
+            aria-label={refreshing ? "Syncing..." : "Refresh attendance"}
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
           >
-            {refreshing ? "Syncing..." : "↻ Refresh"}
+            <svg
+              className={refreshing ? "animate-spin" : ""}
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
           </button>
           <button
             type="button"
-            onClick={onLogout}
-            className="w-full bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+            onClick={() => setConfirmSignOut(true)}
+            title="Sign Out"
+            aria-label="Sign Out"
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
           >
-            Sign Out
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
           </button>
         </div>
       </header>
@@ -115,13 +194,11 @@ export default function Dashboard({
       {/* TOP 4 SUMMARY CARDS */}
       <section className="grid gap-3 sm:flex sm:justify-between lg:gap-6 mb-8">
         {/* Academic Standing */}
-        <div className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-5 sm:p-6 flex flex-col min-[401px]:flex-row items-center text-center min-[401px]:text-left gap-[22px]">
-          <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+        <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-4 sm:p-6 flex flex-row items-center text-left gap-4 sm:gap-[22px]">
+          <div className="relative w-[84px] h-[84px] sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
             <svg
-              className="block"
+              className="block w-full h-full"
               viewBox="0 0 96 96"
-              width="96"
-              height="96"
               aria-hidden="true"
             >
               <circle
@@ -145,8 +222,8 @@ export default function Dashboard({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <strong className="text-[1.15rem] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--am-text)]">
-                {pct.toFixed(1)}%
+              <strong className="text-[0.98rem] sm:text-[1.06rem] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--am-text)]">
+                {pct.toFixed(2)}%
               </strong>
               <span
                 className="text-[0.62rem] font-bold tracking-[0.08em] mt-[3px]"
@@ -170,8 +247,7 @@ export default function Dashboard({
                   ? `+${diff}% cushion above`
                   : `-${diff}% deficit below`}
               </strong>{" "}
-              the <strong className="text-[var(--am-text)]">75.0%</strong>{" "}
-              mandatory institutional eligibility requirement.
+              the <strong className="text-[var(--am-text)]">75.0%</strong>
             </p>
             <span
               className={`inline-block mt-3 px-2.5 py-[5px] rounded-none text-[0.72rem] font-bold tracking-[0.02em] ${
@@ -215,7 +291,7 @@ export default function Dashboard({
               {present}
             </div>
             <div className="text-[0.78rem] text-[var(--am-muted)] mb-3.5">
-              {pct.toFixed(1)}% Attended
+              {pct.toFixed(2)}% Attended
             </div>
             <div className="h-[3px] w-full bg-[var(--am-border)] overflow-hidden">
               <i
@@ -235,7 +311,7 @@ export default function Dashboard({
               {absent}
             </div>
             <div className="text-[0.78rem] text-[var(--am-muted)] mb-3.5">
-              {(100 - pct).toFixed(1)}% Missed
+              {(100 - pct).toFixed(2)}% Missed
             </div>
             <div className="h-[3px] w-full bg-[var(--am-border)] overflow-hidden">
               <i
@@ -254,6 +330,54 @@ export default function Dashboard({
       />
 
       <WhatIfSimulator totalPresent={present} totalClasses={total} />
+
+      {confirmSignOut ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/50"
+          onClick={() => setConfirmSignOut(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[360px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] p-6"
+          >
+            <div className="text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[var(--am-muted)] mb-1">
+              CONFIRMATION
+            </div>
+            <h3
+              id="signout-dialog-title"
+              className="text-[1.15rem] font-bold tracking-[-0.01em] text-[var(--am-text)]"
+            >
+              Sign out of your session?
+            </h3>
+            <p className="text-[0.82rem] text-[var(--am-muted)] mt-1.5 mb-6 leading-[1.45]">
+              You will need to sign in again with your college portal email and
+              password.
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmSignOut(false)}
+                className="py-2.5 px-4 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-surface-alt)] hover:border-[var(--am-accent)]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmSignOut(false);
+                  onLogout();
+                }}
+                className="py-2.5 px-4 bg-[#dc2626] hover:bg-[#b91c1c] text-white border border-[#dc2626] rounded-none text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }
