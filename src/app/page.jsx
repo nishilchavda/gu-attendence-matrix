@@ -7,13 +7,8 @@ import SubjectSelector, {
 } from "@/components/SubjectSelector";
 import AdmissionDateStep from "@/components/AdmissionDateStep";
 import ThemeStep from "@/components/ThemeStep";
-import BackgroundMedia from "@/components/BackgroundMedia";
 import Dashboard from "@/components/Dashboard";
-import {
-  DEFAULT_THEME,
-  resolveMediaKind,
-  sanitizeTheme,
-} from "@/lib/themes";
+import { DEFAULT_THEME, sanitizeTheme } from "@/lib/themes";
 
 const STORAGE_KEY = "am_student_creds_v1";
 const SUBJECT_PREF_PREFIX = "am_selected_subjects_v1:";
@@ -180,7 +175,6 @@ export default function HomePage() {
   const [selectedKeys, setSelectedKeys] = useState([]);
   const [admissionDate, setAdmissionDate] = useState("");
   const [theme, setTheme] = useState(() => ({ ...DEFAULT_THEME }));
-  const [mediaError, setMediaError] = useState("");
   const [rawDashboardData, setRawDashboardData] = useState(null);
 
   const [prefetchedAllData, setPrefetchedAllData] = useState(null);
@@ -188,14 +182,12 @@ export default function HomePage() {
   const prefetchPromiseRef = useRef(null);
   const sessionIdRef = useRef(0);
 
-  const hasCustomBg =
-    resolveMediaKind(theme?.bgUrl, theme?.bgType) !== "none" && !mediaError;
-
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute("data-theme", theme?.preset || "light");
-    root.setAttribute("data-has-bg", hasCustomBg ? "true" : "false");
-  }, [theme?.preset, hasCustomBg]);
+    document.documentElement.setAttribute(
+      "data-theme",
+      theme?.preset || "light"
+    );
+  }, [theme?.preset]);
 
   function startBackgroundPrefetch({ creds, token, student, subjects, sessionId }) {
     setPrefetchedAllData(null);
@@ -248,7 +240,6 @@ export default function HomePage() {
         const savedDate = readSavedAdmissionDate(creds.email);
         const savedTheme = readSavedTheme(creds.email);
         setTheme(savedTheme);
-        setMediaError("");
 
         if (savedKeys) {
           const result = await fetchDashboardData({
@@ -360,7 +351,6 @@ export default function HomePage() {
       setSelectedKeys(initialKeys);
       setAdmissionDate(savedDate);
       setTheme(savedTheme);
-      setMediaError("");
       setRawDashboardData(null);
       setView("subjects");
 
@@ -397,7 +387,6 @@ export default function HomePage() {
   }
 
   function handleThemeChange(nextTheme) {
-    setMediaError("");
     const sanitized = sanitizeTheme(nextTheme);
     setTheme(sanitized);
     if (activeCreds?.email) {
@@ -536,7 +525,6 @@ export default function HomePage() {
     setSelectedKeys([]);
     setAdmissionDate("");
     setTheme({ ...DEFAULT_THEME });
-    setMediaError("");
     setRawDashboardData(null);
     setPrefetchedAllData(null);
     setPrefetchStatus("idle");
@@ -544,15 +532,13 @@ export default function HomePage() {
     setView("login");
   }
 
-  let content = null;
-
   if (view === "dashboard" && rawDashboardData) {
     const dashboardData = buildDashboardView(
       rawDashboardData,
       selectedKeys,
       admissionDate
     );
-    content = (
+    return (
       <Dashboard
         data={dashboardData}
         theme={theme}
@@ -563,8 +549,10 @@ export default function HomePage() {
         onLogout={handleLogout}
       />
     );
-  } else if (view === "theme" && sessionContext) {
-    content = (
+  }
+
+  if (view === "theme" && sessionContext) {
+    return (
       <ThemeStep
         student={sessionContext.student}
         theme={theme}
@@ -572,7 +560,6 @@ export default function HomePage() {
         admissionDate={admissionDate}
         loading={loading}
         prefetchStatus={prefetchStatus}
-        mediaError={mediaError}
         error={error}
         canCancel={Boolean(rawDashboardData)}
         onThemeChange={handleThemeChange}
@@ -589,8 +576,10 @@ export default function HomePage() {
         onLogout={handleLogout}
       />
     );
-  } else if (view === "admission-date" && sessionContext) {
-    content = (
+  }
+
+  if (view === "admission-date" && sessionContext) {
+    return (
       <AdmissionDateStep
         student={sessionContext.student}
         initialDate={admissionDate}
@@ -612,8 +601,10 @@ export default function HomePage() {
         onLogout={handleLogout}
       />
     );
-  } else if (view === "subjects" && sessionContext) {
-    content = (
+  }
+
+  if (view === "subjects" && sessionContext) {
+    return (
       <SubjectSelector
         student={sessionContext.student}
         subjects={sessionContext.subjects}
@@ -630,27 +621,20 @@ export default function HomePage() {
         onLogout={handleLogout}
       />
     );
-  } else {
-    content = (
-      <LoginScreen
-        email={email}
-        password={password}
-        remember={remember}
-        error={error}
-        loading={loading}
-        loadingText={loadingText}
-        onEmailChange={setEmail}
-        onPasswordChange={setPassword}
-        onRememberChange={setRemember}
-        onSubmit={handleLogin}
-      />
-    );
   }
 
   return (
-    <>
-      <BackgroundMedia theme={theme} onMediaError={setMediaError} />
-      <div className="relative z-10 min-h-screen">{content}</div>
-    </>
+    <LoginScreen
+      email={email}
+      password={password}
+      remember={remember}
+      error={error}
+      loading={loading}
+      loadingText={loadingText}
+      onEmailChange={setEmail}
+      onPasswordChange={setPassword}
+      onRememberChange={setRemember}
+      onSubmit={handleLogin}
+    />
   );
 }

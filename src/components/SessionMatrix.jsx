@@ -137,7 +137,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
         <table className="w-full border-collapse text-[0.84rem]">
           <thead>
             <tr>
-              <th className="sticky left-0 z-20 bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] text-[var(--am-muted)] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
+              <th className="sticky left-0 z-20 bg-[var(--am-surface-alt)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] text-[var(--am-muted)] text-[0.7rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap">
                 SUBJECT
               </th>
               {pageDates.map((iso) => {
@@ -175,7 +175,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
 
               return (
                 <tr key={`${sub.code || "sub"}-${idx}`} className="group">
-                  <td className="sticky left-0 z-10 bg-[var(--am-surface-solid)] group-hover:bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] min-w-[140px] max-w-[230px] whitespace-normal align-middle transition-colors duration-200">
+                  <td className="sticky left-0 z-10 bg-[var(--am-surface)] group-hover:bg-[var(--am-surface-alt)] text-left px-3 sm:px-6 py-[13px] border-b border-r border-[var(--am-border)] min-w-[140px] max-w-[230px] whitespace-normal align-middle transition-colors duration-200">
                     <span
                       className="block text-[0.8rem] font-bold text-[var(--am-text)] leading-[1.35] break-words"
                       title={sub.name}
@@ -256,7 +256,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
             })}
 
             <tr className="total-rate-row">
-              <td className="sticky left-0 z-10 bg-[var(--am-surface-alt-solid)] text-left px-3 sm:px-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] border-r border-r-[var(--am-border)] whitespace-nowrap text-[var(--am-text)]">
+              <td className="sticky left-0 z-10 bg-[var(--am-surface-alt)] text-left px-3 sm:px-6 py-4 border-t-2 border-t-[var(--am-border-strong)] border-b border-b-[var(--am-border)] border-r border-r-[var(--am-border)] whitespace-nowrap text-[var(--am-text)]">
                 <strong>{pageDates.length ? "Daily Ratio" : "Overall"}</strong>
                 <span className="block text-[0.72rem] text-[var(--am-muted)] mt-0.5 font-medium">
                   {pageDates.length ? "DAY SUMMARY" : "SEM-TO-DATE"}
@@ -348,7 +348,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
       {tooltip ? (
         <div
           role="tooltip"
-          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-[var(--am-surface-solid)] border-2 border-[var(--am-accent)] px-3.5 py-2.5 text-left"
+          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] px-3.5 py-2.5 text-left"
           style={{
             left: `${tooltip.x}px`,
             top: `${tooltip.y}px`,

@@ -74,7 +74,6 @@ export default function Dashboard({
                 className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] hover:border-[var(--am-accent)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)] cursor-pointer transition-colors duration-200"
               >
                 Theme: {getPresetLabel(theme?.preset)}
-                {theme?.bgUrl ? " · Custom BG" : ""}
               </button>
             ) : null}
           </div>

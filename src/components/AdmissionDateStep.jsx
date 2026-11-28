@@ -128,7 +128,7 @@ export default function AdmissionDateStep({
           >
             {dateValue
               ? `Next: Theme (From ${formatShortDate(dateValue)}) →`
-              : "Next: Theme & Background →"}
+              : "Next: Select Theme →"}
           </button>
 
           <button
