@@ -5,6 +5,87 @@ import SessionMatrix from "./SessionMatrix";
 import WhatIfSimulator from "./WhatIfSimulator";
 import { getPresetLabel } from "@/lib/themes";
 
+function RefreshIcon({ spinning }) {
+  return (
+    <svg
+      className={spinning ? "animate-spin" : ""}
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <polyline points="21 3 21 9 15 9" />
+    </svg>
+  );
+}
+
+function SubjectsIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </svg>
+  );
+}
+
+function ThemeIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+    </svg>
+  );
+}
+
+function SignOutIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
 function formatAdmissionDate(iso) {
   if (!iso) return "";
   const d = new Date(iso + "T00:00:00");
@@ -65,63 +146,103 @@ export default function Dashboard({
   return (
     <main className="max-w-[1280px] mx-auto px-4 pt-5 pb-12 sm:px-6 sm:pt-8 sm:pb-16">
       {/* TOP NAVBAR */}
-      <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-3 sm:p-6 mb-8">
-        <div className="flex items-start justify-between gap-3 sm:block">
-          <div className="min-w-0">
-            <h2 className="text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--am-text)] truncate">
+      <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-3 sm:p-6 mb-3 sm:mb-6">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-2 sm:block">
+            <h2 className="text-[1.2rem] sm:text-[1.25rem] font-bold tracking-[-0.02em] text-[var(--am-text)] truncate min-w-0">
               {studentDisplayName}
             </h2>
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <span className="text-[0.82rem] text-[var(--am-muted)]">
-                {data.student?.email}
-              </span>
-              {data.admissionDate ? (
-                <span className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)]">
-                  From {formatAdmissionDate(data.admissionDate)}
-                </span>
+
+            {/* MOBILE ICON BAR: Refresh, Subjects, Theme, Sign Out */}
+            <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={refreshing}
+                title={refreshing ? "Syncing..." : "Refresh attendance"}
+                aria-label={refreshing ? "Syncing..." : "Refresh attendance"}
+                className="w-9 h-9 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                <RefreshIcon spinning={refreshing} />
+              </button>
+              {onEditSubjects ? (
+                <button
+                  type="button"
+                  onClick={onEditSubjects}
+                  disabled={refreshing}
+                  title={`Subjects (${data.subjects?.length || 0}${
+                    data.availableSubjects?.length
+                      ? `/${data.availableSubjects.length}`
+                      : ""
+                  })`}
+                  aria-label="Select subjects"
+                  className="w-9 h-9 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <SubjectsIcon />
+                </button>
               ) : null}
+              {onEditTheme ? (
+                <button
+                  type="button"
+                  onClick={onEditTheme}
+                  title={`Theme: ${getPresetLabel(theme?.preset)}`}
+                  aria-label={`Change theme (current: ${getPresetLabel(theme?.preset)})`}
+                  className="w-9 h-9 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+                >
+                  <ThemeIcon />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setConfirmSignOut(true)}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="w-9 h-9 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+              >
+                <SignOutIcon />
+              </button>
             </div>
           </div>
 
-          {onEditTheme ? (
-            <button
-              type="button"
-              onClick={onEditTheme}
-              title={`Theme: ${getPresetLabel(theme?.preset)}`}
-              aria-label={`Change theme (current: ${getPresetLabel(theme?.preset)})`}
-              className="sm:hidden w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-                aria-hidden="true"
-              >
-                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
-              </svg>
-            </button>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <span className="text-[0.82rem] text-[var(--am-muted)]">
+              {data.student?.email}
+            </span>
+            {data.admissionDate ? (
+              <span className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] rounded px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-text)]">
+                From {formatAdmissionDate(data.admissionDate)}
+              </span>
+            ) : null}
+            {data.medicalLeaves?.length > 0 ? (
+              <>
+                <span className="inline-block bg-[var(--am-green-bg)] rounded px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-green)]">
+                  {data.medicalLeaves.length === 1
+                    ? `Medical Leave: ${formatAdmissionDate(data.medicalLeaves[0].from)} – ${formatAdmissionDate(data.medicalLeaves[0].to)}`
+                    : `Medical Leaves (${data.medicalLeaves.length})`}
+                </span>
+                <span className="inline-block bg-[var(--am-surface-alt)] border border-[var(--am-border)] rounded px-2 py-0.5 text-[0.7rem] font-bold text-[var(--am-green)]">
+                  +{data.medicalLeavePresentCount || 0}{" "}
+                  {(data.medicalLeavePresentCount || 0) === 1
+                    ? "Lecture"
+                    : "Lectures"}{" "}
+                  Present
+                </span>
+              </>
+            ) : null}
+          </div>
         </div>
 
-        <div className="w-full sm:w-auto flex flex-row items-stretch justify-end gap-2">
+        {/* DESKTOP CONTROLS */}
+        <div className="hidden sm:flex flex-row items-stretch justify-end gap-2">
           {onEditTheme ? (
             <button
               type="button"
               onClick={onEditTheme}
               disabled={refreshing}
-              className="hidden sm:inline-flex items-center gap-2 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
             >
               <span
-                className="w-2.5 h-2.5 shrink-0 inline-block bg-[var(--am-accent)] border border-[var(--am-border)]"
+                className="w-2.5 h-2.5 shrink-0 inline-block rounded-sm bg-[var(--am-accent)] border border-[var(--am-border)]"
                 aria-hidden="true"
               />
               Theme: {getPresetLabel(theme?.preset)}
@@ -132,7 +253,7 @@ export default function Dashboard({
               type="button"
               onClick={onEditSubjects}
               disabled={refreshing}
-              className="flex-1 sm:flex-none bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md py-2 px-3.5 text-[0.76rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
             >
               Subjects ({data.subjects?.length || 0}
               {data.availableSubjects?.length
@@ -147,54 +268,26 @@ export default function Dashboard({
             disabled={refreshing}
             title={refreshing ? "Syncing..." : "Refresh attendance"}
             aria-label={refreshing ? "Syncing..." : "Refresh attendance"}
-            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
           >
-            <svg
-              className={refreshing ? "animate-spin" : ""}
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-              aria-hidden="true"
-            >
-              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-              <polyline points="21 3 21 9 15 9" />
-            </svg>
+            <RefreshIcon spinning={refreshing} />
           </button>
           <button
             type="button"
             onClick={() => setConfirmSignOut(true)}
             title="Sign Out"
             aria-label="Sign Out"
-            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
           >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-              aria-hidden="true"
-            >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
+            <SignOutIcon />
           </button>
         </div>
       </header>
 
       {/* TOP 4 SUMMARY CARDS */}
-      <section className="grid gap-3 sm:flex sm:justify-between lg:gap-6 mb-8">
+      <section className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-3 sm:gap-6 mb-3 sm:mb-6">
         {/* Academic Standing */}
-        <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-4 sm:p-6 flex flex-row items-center text-left gap-4 sm:gap-[22px]">
+        <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-4 sm:p-6 flex flex-row items-center text-left gap-4 sm:gap-[22px]">
           <div className="relative w-[84px] h-[84px] sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
             <svg
               className="block w-full h-full"
@@ -250,7 +343,7 @@ export default function Dashboard({
               the <strong className="text-[var(--am-text)]">75.0%</strong>
             </p>
             <span
-              className={`inline-block mt-3 px-2.5 py-[5px] rounded-none text-[0.72rem] font-bold tracking-[0.02em] ${
+              className={`inline-block mt-3 px-2.5 py-[5px] rounded text-[0.72rem] font-bold tracking-[0.02em] ${
                 isSafe
                   ? "bg-[var(--am-green-bg)] text-[var(--am-green)]"
                   : "bg-[var(--am-red-bg)] text-[var(--am-red)]"
@@ -263,9 +356,9 @@ export default function Dashboard({
           </div>
         </div>
 
-        <div className="flex flex-row justify-between gap-3 sm:gap-6">
+        <div className="grid grid-cols-3 gap-3 sm:gap-6">
           {/* Total Sessions */}
-          <div className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-3 sm:p-6 flex flex-col justify-between">
+          <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-3 sm:p-6 flex flex-col justify-between">
             <div className="flex justify-between items-center text-[0.68rem] font-bold text-[var(--am-muted)] tracking-[0.08em] uppercase">
               <span>TOTAL</span>
               <span>▤</span>
@@ -276,13 +369,13 @@ export default function Dashboard({
             <div className="text-[0.78rem] text-[var(--am-muted)] mb-3.5">
               100% Conducted
             </div>
-            <div className="h-[3px] w-full bg-[var(--am-border)] overflow-hidden">
-              <i className="block h-full w-full bg-[var(--am-accent)]" />
+            <div className="h-[3px] w-full bg-[var(--am-border)] rounded-full overflow-hidden">
+              <i className="block h-full w-full bg-[var(--am-accent)] rounded-full" />
             </div>
           </div>
 
           {/* Present */}
-          <div className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-3 sm:p-6 flex flex-col justify-between">
+          <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-3 sm:p-6 flex flex-col justify-between">
             <div className="flex justify-between items-center text-[0.68rem] font-bold text-[var(--am-muted)] tracking-[0.08em] uppercase">
               <span>PRESENT</span>
               <span className="text-[var(--am-green)]">✓</span>
@@ -293,16 +386,16 @@ export default function Dashboard({
             <div className="text-[0.78rem] text-[var(--am-muted)] mb-3.5">
               {pct.toFixed(2)}% Attended
             </div>
-            <div className="h-[3px] w-full bg-[var(--am-border)] overflow-hidden">
+            <div className="h-[3px] w-full bg-[var(--am-border)] rounded-full overflow-hidden">
               <i
-                className="block h-full bg-[var(--am-green)]"
+                className="block h-full bg-[var(--am-green)] rounded-full"
                 style={{ width: `${pct}%` }}
               />
             </div>
           </div>
 
           {/* Absent */}
-          <div className="bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-3 sm:p-6 flex flex-col justify-between">
+          <div className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-3 sm:p-6 flex flex-col justify-between">
             <div className="flex justify-between items-center text-[0.68rem] font-bold text-[var(--am-muted)] tracking-[0.08em] uppercase">
               <span>ABSENT</span>
               <span className="text-[var(--am-red)]">✕</span>
@@ -313,9 +406,9 @@ export default function Dashboard({
             <div className="text-[0.78rem] text-[var(--am-muted)] mb-3.5">
               {(100 - pct).toFixed(2)}% Missed
             </div>
-            <div className="h-[3px] w-full bg-[var(--am-border)] overflow-hidden">
+            <div className="h-[3px] w-full bg-[var(--am-border)] rounded-full overflow-hidden">
               <i
-                className="block h-full bg-[var(--am-red)]"
+                className="block h-full bg-[var(--am-red)] rounded-full"
                 style={{ width: `${100 - pct}%` }}
               />
             </div>
@@ -341,7 +434,7 @@ export default function Dashboard({
             aria-modal="true"
             aria-labelledby="signout-dialog-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-[360px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] p-6"
+            className="w-full max-w-[360px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] rounded-lg p-6"
           >
             <div className="text-[0.68rem] font-bold uppercase tracking-[0.08em] text-[var(--am-muted)] mb-1">
               CONFIRMATION
@@ -360,7 +453,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick={() => setConfirmSignOut(false)}
-                className="py-2.5 px-4 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-surface-alt)] hover:border-[var(--am-accent)]"
+                className="py-2.5 px-4 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-surface-alt)] hover:border-[var(--am-accent)]"
               >
                 No
               </button>
@@ -370,7 +463,7 @@ export default function Dashboard({
                   setConfirmSignOut(false);
                   onLogout();
                 }}
-                className="py-2.5 px-4 bg-[#dc2626] hover:bg-[#b91c1c] text-white border border-[#dc2626] rounded-none text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200"
+                className="py-2.5 px-4 bg-[#dc2626] hover:bg-[#b91c1c] text-white border border-[#dc2626] rounded-md text-[0.78rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200"
               >
                 Yes
               </button>

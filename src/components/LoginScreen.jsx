@@ -20,7 +20,7 @@ export default function LoginScreen({
     <div className="min-h-screen flex items-center justify-center px-5 py-8">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-[410px] bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-8"
+        className="w-full max-w-[410px] bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-8"
       >
         <h1 className="text-[1.5rem] font-bold tracking-[-0.02em] text-[var(--am-text)]">
           Attendance Matrix
@@ -30,7 +30,7 @@ export default function LoginScreen({
         </p>
 
         {error ? (
-          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
+          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] rounded-md text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
             {error}
           </div>
         ) : null}
@@ -51,7 +51,7 @@ export default function LoginScreen({
               placeholder="yourname@gmail.com"
               required
               autoComplete="email"
-              className="w-full px-3.5 py-3 border border-[var(--am-border)] rounded-none text-[0.92rem] text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
+              className="w-full px-3.5 py-3 border border-[var(--am-border)] rounded-md text-[0.92rem] text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
             />
           </div>
         </div>
@@ -72,7 +72,7 @@ export default function LoginScreen({
               placeholder="Enter your password"
               required
               autoComplete="current-password"
-              className="w-full pl-3.5 pr-16 py-3 border border-[var(--am-border)] rounded-none text-[0.92rem] text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
+              className="w-full pl-3.5 pr-16 py-3 border border-[var(--am-border)] rounded-md text-[0.92rem] text-[var(--am-text)] bg-[var(--am-surface)] outline-none transition-colors duration-200 focus:border-[var(--am-accent)] focus:bg-[var(--am-surface-alt)]"
             />
             <button
               type="button"
@@ -99,7 +99,7 @@ export default function LoginScreen({
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-none text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
+          className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-md text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
         >
           {loading ? loadingText : "View My Attendance"}
         </button>

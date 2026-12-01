@@ -23,7 +23,7 @@ function StepperField({ id, label, value, onChange }) {
           onClick={() => step(-1)}
           disabled={numeric <= 0}
           aria-label={`Decrease ${label}`}
-          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-none cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-l-md cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
         >
           −
         </button>
@@ -39,7 +39,7 @@ function StepperField({ id, label, value, onChange }) {
           type="button"
           onClick={() => step(1)}
           aria-label={`Increase ${label}`}
-          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-none cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+          className="w-9 h-10 flex items-center justify-center border border-[var(--am-border)] bg-[var(--am-surface)] text-[var(--am-text)] text-[1rem] font-bold rounded-r-md cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
         >
           +
         </button>
@@ -61,7 +61,7 @@ export default function WhatIfSimulator({ totalPresent, totalClasses }) {
   const safe = nextPct >= 75;
 
   return (
-    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-5 sm:p-6 overflow-hidden mb-8">
+    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-5 sm:p-6 overflow-hidden mb-3 sm:mb-6">
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div>
           <strong className="text-[0.95rem] text-[var(--am-text)]">
@@ -88,7 +88,7 @@ export default function WhatIfSimulator({ totalPresent, totalClasses }) {
           />
         </div>
 
-        <div className="w-full sm:w-auto bg-[var(--am-surface-alt)] border-l-2 border-[var(--am-accent)] px-4 py-3 flex items-center justify-between sm:justify-start gap-4 text-[var(--am-text)]">
+        <div className="w-full sm:w-auto bg-[var(--am-surface-alt)] border-l-2 border-[var(--am-accent)] rounded-md px-4 py-3 flex items-center justify-between sm:justify-start gap-4 text-[var(--am-text)]">
           <strong
             className={`text-[1.75rem] font-bold tracking-[-0.03em] leading-none shrink-0 ${
               safe ? "text-[var(--am-green)]" : "text-[var(--am-red)]"

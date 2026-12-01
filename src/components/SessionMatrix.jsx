@@ -78,6 +78,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
       topic: log.topic || "",
       time: log.time || "",
       isExtra: Boolean(log.isExtra),
+      isMedicalLeave: Boolean(log.isMedicalLeave),
       dateStr,
       subjectName,
     });
@@ -96,7 +97,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
     : "";
 
   return (
-    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] overflow-hidden mb-8">
+    <section className="bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg overflow-hidden mb-3 sm:mb-6">
       <div className="flex flex-wrap justify-between items-center gap-3.5 px-3 py-3 sm:px-6 border-b border-[var(--am-border)]">
         {pageDates.length > 0 ? (
           <div className="w-full flex justify-between items-center text-[0.78rem] text-[var(--am-muted)]">
@@ -114,7 +115,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 type="button"
                 onClick={() => setDayPage((p) => Math.max(0, p - 1))}
                 disabled={safePage === 0}
-                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 ‹
               </button>
@@ -122,7 +123,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 type="button"
                 onClick={() => setDayPage((p) => Math.min(maxPage, p + 1))}
                 disabled={safePage >= maxPage}
-                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+                className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3.5 py-2 text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 ›
               </button>
@@ -196,7 +197,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                           key={`${idx}-${iso}`}
                           className="px-3 py-[13px] border-b border-[var(--am-border)] text-center whitespace-nowrap transition-colors duration-200 group-hover:bg-[var(--am-surface-alt)]"
                         >
-                          <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] text-[var(--am-dash)]">
+                          <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded text-[0.74rem] font-bold tracking-[0.03em] text-[var(--am-dash)]">
                             —
                           </span>
                         </td>
@@ -220,7 +221,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                               onBlur={() => setTooltip(null)}
                               onClick={(e) => openTooltip(e, m, sub.name)}
                               aria-label={`${sub.name} ${m.status}${m.topic ? `: ${m.topic}` : ""}${m.time ? ` (${m.time})` : ""}`}
-                              className={`inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded-none text-[0.74rem] font-bold tracking-[0.03em] cursor-pointer transition-colors duration-200 focus:outline-1 focus:outline-[var(--am-accent)] ${getStatusBadgeClass(
+                              className={`inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded text-[0.74rem] font-bold tracking-[0.03em] cursor-pointer transition-colors duration-200 focus:outline-1 focus:outline-[var(--am-accent)] ${getStatusBadgeClass(
                                 m.status
                               )}`}
                             >
@@ -244,7 +245,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                         {p.toFixed(2)}%
                       </span>
                       <span
-                        className={`inline-block px-[6px] py-0.5 rounded-none text-[0.64rem] font-bold uppercase tracking-[0.04em] ${tagCls}`}
+                        className={`inline-block px-[6px] py-0.5 rounded text-[0.64rem] font-bold uppercase tracking-[0.04em] ${tagCls}`}
                       >
                         {tagTxt}
                       </span>
@@ -264,19 +265,19 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
         <div className="flex flex-wrap items-center gap-3.5">
           {/* <strong className="text-[var(--am-text)]">LEGEND:</strong> */}
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[var(--am-green-bg)] text-[var(--am-green)] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded bg-[var(--am-green-bg)] text-[var(--am-green)] text-[0.74rem] font-bold">
               P
             </span>{" "}
             Present
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] bg-[var(--am-red-bg)] text-[var(--am-red)] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded bg-[var(--am-red-bg)] text-[var(--am-red)] text-[0.74rem] font-bold">
               A
             </span>{" "}
             Absent
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] text-[var(--am-dash)] text-[0.74rem] font-bold">
+            <span className="inline-flex items-center justify-center min-w-[30px] h-[26px] px-[7px] rounded text-[var(--am-dash)] text-[0.74rem] font-bold">
               —
             </span>{" "}
             Not Scheduled
@@ -287,7 +288,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
       {tooltip ? (
         <div
           role="tooltip"
-          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] px-3.5 py-2.5 text-left"
+          className="fixed z-50 pointer-events-none w-max max-w-[260px] bg-[var(--am-surface)] border-2 border-[var(--am-accent)] rounded-lg px-3.5 py-2.5 text-left"
           style={{
             left: `${tooltip.x}px`,
             top: `${tooltip.y}px`,
@@ -312,6 +313,7 @@ export default function SessionMatrix({ subjects, totalPresent, totalClasses }) 
                 : tooltip.status === "A"
                   ? "Absent"
                   : tooltip.status}
+              {tooltip.isMedicalLeave ? " · Medical Leave" : ""}
               {tooltip.isExtra ? " · Extra" : ""}
             </span>
             <span className="text-[0.66rem] font-medium text-[var(--am-muted)]">

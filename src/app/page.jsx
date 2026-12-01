@@ -13,6 +13,7 @@ import { DEFAULT_THEME, sanitizeTheme } from "@/lib/themes";
 const STORAGE_KEY = "am_student_creds_v1";
 const SUBJECT_PREF_PREFIX = "am_selected_subjects_v1:";
 const ADMISSION_DATE_PREFIX = "am_admission_date_v1:";
+const MEDICAL_LEAVES_PREFIX = "am_medical_leaves_v1:";
 const THEME_PREF_PREFIX = "am_theme_pref_v1:";
 
 function readSavedSubjectKeys(email) {
@@ -54,6 +55,44 @@ function saveAdmissionDate(email, dateStr) {
   } catch (_) {}
 }
 
+function sanitizeMedicalLeaves(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => ({
+      from: typeof item?.from === "string" ? item.from.trim() : "",
+      to: typeof item?.to === "string" ? item.to.trim() : "",
+    }))
+    .filter((item) => item.from && item.to && item.from <= item.to);
+}
+
+function readSavedMedicalLeaves(email) {
+  try {
+    const raw = localStorage.getItem(
+      MEDICAL_LEAVES_PREFIX + email.toLowerCase()
+    );
+    if (!raw) return [];
+    return sanitizeMedicalLeaves(JSON.parse(raw));
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveMedicalLeaves(email, leaves) {
+  try {
+    const key = MEDICAL_LEAVES_PREFIX + email.toLowerCase();
+    const cleaned = sanitizeMedicalLeaves(leaves);
+    if (cleaned.length > 0) {
+      localStorage.setItem(key, JSON.stringify(cleaned));
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch (_) {}
+}
+
+function isDateInMedicalLeaves(dateStr, leaves) {
+  return leaves.some((l) => dateStr >= l.from && dateStr <= l.to);
+}
+
 function readSavedTheme(email) {
   try {
     const raw = localStorage.getItem(THEME_PREF_PREFIX + email.toLowerCase());
@@ -74,23 +113,59 @@ function saveThemePref(email, theme) {
 }
 
 /**
- * Filters raw dashboard data by selected subject keys and optional admissionDate ("YYYY-MM-DD").
- * When admissionDate is set, present/total/percentage are recalculated from logs on or after that date.
+ * Filters raw dashboard data by selected subject keys, optional admissionDate ("YYYY-MM-DD"),
+ * and optional medicalLeaves ([{ from, to }]). Absences inside medical leave ranges count as Present.
  */
-function buildDashboardView(rawData, keys, admissionDate) {
+function buildDashboardView(rawData, keys, admissionDate, medicalLeaves) {
   const keySet = new Set(keys);
   const cutoff = typeof admissionDate === "string" ? admissionDate.trim() : "";
+  const validLeaves = sanitizeMedicalLeaves(medicalLeaves);
+  let medicalLeavePresentCount = 0;
 
   const filteredSubjects = (rawData.subjects || [])
     .filter((s) => keySet.has(s.key))
     .map((sub) => {
-      if (!cutoff) return sub;
+      const baseLogs = cutoff
+        ? (sub.logs || []).filter((l) => l.date >= cutoff)
+        : sub.logs || [];
 
-      const filteredLogs = (sub.logs || []).filter((l) => l.date >= cutoff);
+      let convertedCount = 0;
+      const adjustedLogs =
+        validLeaves.length > 0
+          ? baseLogs.map((l) => {
+              if (l.status === "A" && isDateInMedicalLeaves(l.date, validLeaves)) {
+                convertedCount += 1;
+                return { ...l, status: "P", isMedicalLeave: true };
+              }
+              return l;
+            })
+          : baseLogs;
+
+      medicalLeavePresentCount += convertedCount;
+
+      if (!cutoff && convertedCount === 0) {
+        return sub;
+      }
+
+      if (!cutoff) {
+        const total = Number(sub.total || 0);
+        const present = Math.min(total, Number(sub.present || 0) + convertedCount);
+        const percentage = total
+          ? Number(((present / total) * 100).toFixed(2))
+          : 0;
+        return {
+          ...sub,
+          present,
+          total,
+          percentage,
+          logs: adjustedLogs,
+        };
+      }
+
       let present = 0;
       let total = 0;
 
-      filteredLogs.forEach((l) => {
+      adjustedLogs.forEach((l) => {
         if (l.status === "P") {
           present += 1;
           total += 1;
@@ -108,7 +183,7 @@ function buildDashboardView(rawData, keys, admissionDate) {
         present,
         total,
         percentage,
-        logs: filteredLogs,
+        logs: adjustedLogs,
       };
     });
 
@@ -121,6 +196,8 @@ function buildDashboardView(rawData, keys, admissionDate) {
   return {
     ...rawData,
     admissionDate: cutoff,
+    medicalLeaves: validLeaves,
+    medicalLeavePresentCount,
     subjects: filteredSubjects,
     totalPresent,
     totalClasses,
@@ -174,6 +251,7 @@ export default function HomePage() {
   const [sessionContext, setSessionContext] = useState(null); // { token, student, subjects }
   const [selectedKeys, setSelectedKeys] = useState([]);
   const [admissionDate, setAdmissionDate] = useState("");
+  const [medicalLeaves, setMedicalLeaves] = useState([]);
   const [theme, setTheme] = useState(() => ({ ...DEFAULT_THEME }));
   const [rawDashboardData, setRawDashboardData] = useState(null);
 
@@ -238,6 +316,7 @@ export default function HomePage() {
 
         const savedKeys = readSavedSubjectKeys(creds.email);
         const savedDate = readSavedAdmissionDate(creds.email);
+        const savedLeaves = readSavedMedicalLeaves(creds.email);
         const savedTheme = readSavedTheme(creds.email);
         setTheme(savedTheme);
 
@@ -252,6 +331,7 @@ export default function HomePage() {
             setActiveCreds(creds);
             setSelectedKeys(savedKeys);
             setAdmissionDate(savedDate);
+            setMedicalLeaves(savedLeaves);
             setSessionContext({
               token: result.token,
               student: result.student,
@@ -275,6 +355,7 @@ export default function HomePage() {
             });
             setSelectedKeys(getDefaultSelectedKeys(available));
             setAdmissionDate(savedDate);
+            setMedicalLeaves(savedLeaves);
             setView("subjects");
             setLoading(false);
 
@@ -341,6 +422,7 @@ export default function HomePage() {
           ? validSavedKeys
           : getDefaultSelectedKeys(available);
       const savedDate = readSavedAdmissionDate(trimmedEmail);
+      const savedLeaves = readSavedMedicalLeaves(trimmedEmail);
       const savedTheme = readSavedTheme(trimmedEmail);
 
       setSessionContext({
@@ -350,6 +432,7 @@ export default function HomePage() {
       });
       setSelectedKeys(initialKeys);
       setAdmissionDate(savedDate);
+      setMedicalLeaves(savedLeaves);
       setTheme(savedTheme);
       setRawDashboardData(null);
       setView("subjects");
@@ -378,11 +461,14 @@ export default function HomePage() {
     setView("admission-date");
   }
 
-  function handleAdmissionDateSelected(chosenDate) {
+  function handleAdmissionDateSelected(chosenDate, chosenLeaves) {
     if (!activeCreds) return;
     setError("");
+    const sanitizedLeaves = sanitizeMedicalLeaves(chosenLeaves);
     saveAdmissionDate(activeCreds.email, chosenDate);
+    saveMedicalLeaves(activeCreds.email, sanitizedLeaves);
     setAdmissionDate(chosenDate);
+    setMedicalLeaves(sanitizedLeaves);
     setView("theme");
   }
 
@@ -524,6 +610,7 @@ export default function HomePage() {
     setSessionContext(null);
     setSelectedKeys([]);
     setAdmissionDate("");
+    setMedicalLeaves([]);
     setTheme({ ...DEFAULT_THEME });
     setRawDashboardData(null);
     setPrefetchedAllData(null);
@@ -536,7 +623,8 @@ export default function HomePage() {
     const dashboardData = buildDashboardView(
       rawDashboardData,
       selectedKeys,
-      admissionDate
+      admissionDate,
+      medicalLeaves
     );
     return (
       <Dashboard
@@ -558,6 +646,7 @@ export default function HomePage() {
         theme={theme}
         selectedCount={selectedKeys.length}
         admissionDate={admissionDate}
+        medicalLeaveCount={medicalLeaves.length}
         loading={loading}
         prefetchStatus={prefetchStatus}
         error={error}
@@ -583,6 +672,7 @@ export default function HomePage() {
       <AdmissionDateStep
         student={sessionContext.student}
         initialDate={admissionDate}
+        initialMedicalLeaves={medicalLeaves}
         selectedCount={selectedKeys.length}
         loading={loading}
         prefetchStatus={prefetchStatus}

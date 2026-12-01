@@ -91,7 +91,7 @@ export default function SubjectSelector({
     <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[780px] bg-[var(--am-surface)] backdrop-blur-md border-2 border-[var(--am-border)] p-6 sm:p-8"
+        className="w-full max-w-[780px] bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-6 sm:p-8"
       >
         <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-[var(--am-border)] mb-6">
           <div>
@@ -111,14 +111,14 @@ export default function SubjectSelector({
           <button
             type="button"
             onClick={canCancel ? onCancel : onLogout}
-            className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+            className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
           >
             {canCancel ? "Back" : "Sign Out"}
           </button>
         </div>
 
         {activeError ? (
-          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
+          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] rounded-md text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
             {activeError}
           </div>
         ) : null}
@@ -144,21 +144,21 @@ export default function SubjectSelector({
             <button
               type="button"
               onClick={resetDefaults}
-              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Defaults
             </button>
             <button
               type="button"
               onClick={selectAll}
-              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={clearAll}
-              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+              className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3 py-1.5 text-[0.72rem] font-bold uppercase tracking-[0.04em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
             >
               Clear
             </button>
@@ -171,7 +171,7 @@ export default function SubjectSelector({
             return (
               <label
                 key={sub.key}
-                className={`flex items-start gap-3 p-3.5 border cursor-pointer transition-colors duration-200 ${
+                className={`flex items-start gap-3 p-3.5 border rounded-md cursor-pointer transition-colors duration-200 ${
                   checked
                     ? "border-[var(--am-accent)] bg-[var(--am-surface-alt)]"
                     : "border-[var(--am-border)] bg-[var(--am-surface)] hover:bg-[var(--am-surface-alt)]"
@@ -202,7 +202,7 @@ export default function SubjectSelector({
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-none text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
+          className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-md text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
         >
           {loading
             ? `Syncing ${selectedKeys.size} selected subjects...`

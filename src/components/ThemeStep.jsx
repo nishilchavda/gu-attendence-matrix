@@ -7,6 +7,7 @@ export default function ThemeStep({
   theme,
   selectedCount,
   admissionDate,
+  medicalLeaveCount,
   loading,
   prefetchStatus,
   error,
@@ -34,7 +35,7 @@ export default function ThemeStep({
     <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[580px] bg-[var(--am-surface)] border-2 border-[var(--am-border)] p-6 sm:p-8"
+        className="w-full max-w-[580px] bg-[var(--am-surface)] border-2 border-[var(--am-border)] rounded-lg p-6 sm:p-8"
       >
         <div className="flex flex-wrap justify-between items-start gap-4 pb-5 border-b border-[var(--am-border)] mb-6">
           <div>
@@ -53,14 +54,14 @@ export default function ThemeStep({
           <button
             type="button"
             onClick={canCancel ? onCancel : onLogout}
-            className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
+            className="bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md px-3.5 py-2 text-[0.74rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:bg-[var(--am-accent)] hover:text-[var(--am-accent-text)] hover:border-[var(--am-accent)]"
           >
             {canCancel ? "Back" : "Sign Out"}
           </button>
         </div>
 
         {error ? (
-          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
+          <div className="bg-[var(--am-red-bg)] text-[var(--am-red)] border-t-2 border-[var(--am-red)] rounded-md text-[0.82rem] font-semibold px-3.5 py-3 mb-5">
             {error}
           </div>
         ) : null}
@@ -87,21 +88,21 @@ export default function ThemeStep({
                   key={preset.id}
                   type="button"
                   onClick={() => handlePresetSelect(preset.id)}
-                  className={`flex items-center gap-2.5 p-3 border text-left cursor-pointer transition-colors duration-200 ${
+                  className={`flex items-center gap-2.5 p-3 border rounded-md text-left cursor-pointer transition-colors duration-200 ${
                     active
                       ? "border-2 border-[var(--am-accent)] bg-[var(--am-surface-alt)]"
                       : "border border-[var(--am-border)] bg-[var(--am-surface)] hover:bg-[var(--am-surface-alt)]"
                   }`}
                 >
                   <span
-                    className="w-6 h-6 shrink-0 border flex items-center justify-center"
+                    className="w-6 h-6 shrink-0 border rounded flex items-center justify-center"
                     style={{
                       backgroundColor: preset.swatchBg,
                       borderColor: preset.swatchBorder,
                     }}
                   >
                     <span
-                      className="w-2.5 h-2.5 block"
+                      className="w-2.5 h-2.5 block rounded-sm"
                       style={{ backgroundColor: preset.swatchAccent }}
                     />
                   </span>
@@ -118,6 +119,7 @@ export default function ThemeStep({
           <span className="font-bold uppercase tracking-[0.04em]">
             {selectedCount} subjects
             {admissionDate ? ` · From ${admissionDate}` : " · Full semester"}
+            {medicalLeaveCount > 0 ? ` · ${medicalLeaveCount} medical leave` : ""}
           </span>
           {prefetchStatus === "syncing" ? (
             <span>Preloading in background...</span>
@@ -132,7 +134,7 @@ export default function ThemeStep({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-none text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
+            className="w-full py-[13px] px-4 bg-[var(--am-accent)] hover:bg-[var(--am-accent-hover)] text-[var(--am-accent-text)] border border-[var(--am-accent)] rounded-md text-[0.84rem] font-bold uppercase tracking-[0.06em] cursor-pointer transition-colors duration-200 disabled:opacity-55 disabled:cursor-not-allowed"
           >
             {loading
               ? `Syncing ${selectedCount} selected subjects...`
@@ -144,7 +146,7 @@ export default function ThemeStep({
               type="button"
               onClick={onBackToAdmissionDate}
               disabled={loading}
-              className="w-full py-2.5 px-4 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-none text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-4 bg-[var(--am-surface)] text-[var(--am-text)] border border-[var(--am-border)] rounded-md text-[0.76rem] font-bold uppercase tracking-[0.05em] cursor-pointer transition-colors duration-200 hover:enabled:bg-[var(--am-accent)] hover:enabled:text-[var(--am-accent-text)] hover:enabled:border-[var(--am-accent)] disabled:opacity-35 disabled:cursor-not-allowed"
             >
               ← Change Admission Date
             </button>
